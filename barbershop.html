@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elite Barbershop Management System</title>
+    <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+    <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.22.5/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Times New Roman', serif;
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            min-height: 100vh;
+        }
+
+        .app {
+            min-height: 100vh;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .app-header {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .app-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .nav-tabs button {
+            background: rgba(255,255,255,0.2);
+            border: 2px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-tabs button:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .nav-tabs button.active {
+            background: white;
+            color: #2c3e50;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .app-main {
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.95);
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+        }
+
+        .stat-card h3 {
+            color: #666;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .content-section {
+            background: rgba(255,255,255,0.95);
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            margin-bottom: 2rem;
+            color: #333;
+            border-bottom: 3px solid #2c3e50;
+            padding-bottom: 1rem;
+        }
+
+        .form-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+            align-items: end;
+        }
+
+        .form-container input,
+        .form-container select {
+            padding: 1rem;
+            border: 2px solid #e1e5e9;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-container input:focus,
+        .form-container select:focus {
+            outline: none;
+            border-color: #2c3e50;
+            box-shadow: 0 0 20px rgba(44, 62, 80, 0.3);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(44, 62, 80, 0.4);
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        thead {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+        }
+
+        th {
+            padding: 1.5rem;
+            text-align: left;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        td {
+            padding: 1.5rem;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        tbody tr:hover {
+            background-color: #f8f9ff;
+        }
+
+        .status {
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .status.waiting {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status.in-service {
+            background: #cce7ff;
+            color: #0066cc;
+        }
+
+        .status.completed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.active {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-action {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .btn-start {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-complete {
+            background: #007bff;
+            color: white;
+        }
+
+        .btn-remove {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .queue-display {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+        }
+
+        .queue-item {
+            display: flex;
+            align-items: center;
+            padding: 2rem;
+            background: linear-gradient(135def, #f8f9ff 0%, #e3f2fd 100%);
+            border-radius: 15px;
+            margin-bottom: 1rem;
+            border-left: 5px solid #2c3e50;
+            transition: all 0.3s ease;
+        }
+
+        .queue-item:hover {
+            transform: translateX(10px);
+            box-shadow: 0 10px 25px rgba(44, 62, 80, 0.2);
+        }
+
+        .queue-position {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-right: 2rem;
+            min-width: 60px;
+        }
+
+        .customer-info h4 {
+            margin-bottom: 0.5rem;
+            color: #333;
+        }
+
+        .customer-info p {
+            color: #666;
+            margin-bottom: 0.25rem;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 3rem;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+            font-size: 1.2rem;
+        }
+
+        @media (max-width: 768px) {
+            .app-main {
+                padding: 1rem;
+            }
+            
+            .nav-tabs {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .nav-tabs button {
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .queue-display {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // Mock data and storage
+        let mockData = {
+            customers: [],
+            barbers: [],
+            services: [
+                { id: 1, name: 'Haircut', duration: 30, price: 25 },
+                { id: 2, name: 'Beard Trim', duration: 15, price: 15 },
+                { id: 3, name: 'Hair Wash', duration: 20, price: 10 },
+                { id: 4, name: 'Full Service', duration: 45, price: 35 }
+            ]
+        };
+
+        // Utility functions
+        const generateId = () => Math.random().toString(36).substr(2, 9);
+        const getCurrentTime = () => new Date().toLocaleString();
+
+        const calculateWaitTime = () => {
+            const activeBarbers = mockData.barbers.filter(b => b.status === 'active').length;
+            const waitingCustomers = mockData.customers.filter(c => c.status === 'waiting').length;
+            
+            if (activeBarbers === 0) return 'No barbers available';
+            
+            const avgServiceTime = 30;
+            const estimatedWait = Math.ceil((waitingCustomers / activeBarbers) * avgServiceTime);
+            return estimatedWait;
+        };
+
+        const getStats = () => {
+            return {
+                totalCustomers: mockData.customers.length,
+                waitingCustomers: mockData.customers.filter(c => c.status === 'waiting').length,
+                activeBarbers: mockData.barbers.filter(b => b.status === 'active').length,
+                totalBarbers: mockData.barbers.length,
+                currentWaitTime: calculateWaitTime(),
+                totalRevenue: mockData.customers.filter(c => c.status === 'completed').reduce((sum, customer) => {
+                    const service = mockData.services.find(s => s.id === customer.serviceId);
+                    return sum + (service ? service.price : 0);
+                }, 0)
+            };
+        };
+
+        // Main App Component
+        function App() {
+            const [activeTab, setActiveTab] = useState('dashboard');
+            const [customers, setCustomers] = useState([]);
+            const [barbers, setBarbers] = useState([]);
+            const [services, setServices] = useState(mockData.services);
+            const [stats, setStats] = useState({});
+            const [loading, setLoading] = useState(false);
+
+            const refreshData = () => {
+                setCustomers([...mockData.customers]);
+                setBarbers([...mockData.barbers]);
+                setStats(getStats());
+            };
+
+            useEffect(() => {
+                refreshData();
+                const interval = setInterval(refreshData, 5000);
+                return () => clearInterval(interval);
+            }, []);
+
+            const addCustomer = (customerData) => {
+                const service = services.find(s => s.id === parseInt(customerData.serviceId));
+                const customer = {
+                    id: generateId(),
+                    name: customerData.name,
+                    phone: customerData.phone || '',
+                    serviceId: parseInt(customerData.serviceId),
+                    serviceName: service.name,
+                    status: 'waiting',
+                    checkInTime: getCurrentTime(),
+                    estimatedWait: calculateWaitTime(),
+                    position: mockData.customers.filter(c => c.status === 'waiting').length + 1
+                };
+                
+                mockData.customers.push(customer);
+                refreshData();
+            };
+
+            const updateCustomer = (id, data) => {
+                const customerIndex = mockData.customers.findIndex(c => c.id === id);
+                if (customerIndex !== -1) {
+                    mockData.customers[customerIndex] = {
+                        ...mockData.customers[customerIndex],
+                        ...data,
+                        serviceStartTime: data.status === 'in-service' ? getCurrentTime() : mockData.customers[customerIndex].serviceStartTime,
+                        serviceEndTime: data.status === 'completed' ? getCurrentTime() : mockData.customers[customerIndex].serviceEndTime
+                    };
+                    
+                    // Update queue positions
+                    if (data.status === 'completed' || data.status === 'cancelled') {
+                        mockData.customers.filter(c => c.status === 'waiting').forEach((customer, index) => {
+                            customer.position = index + 1;
+                        });
+                    }
+                    
+                    refreshData();
+                }
+            };
+
+            const removeCustomer = (id) => {
+                mockData.customers = mockData.customers.filter(c => c.id !== id);
+                mockData.customers.filter(c => c.status === 'waiting').forEach((customer, index) => {
+                    customer.position = index + 1;
+                });
+                refreshData();
+            };
+
+            const addBarber = (barberData) => {
+                const barber = {
+                    id: generateId(),
+                    name: barberData.name,
+                    status: 'active',
+                    checkInTime: getCurrentTime(),
+                    currentCustomer: null,
+                    totalCustomersToday: 0
+                };
+                
+                mockData.barbers.push(barber);
+                refreshData();
+            };
+
+            const updateBarber = (id, data) => {
+                const barberIndex = mockData.barbers.findIndex(b => b.id === id);
+                if (barberIndex !== -1) {
+                    mockData.barbers[barberIndex] = {
+                        ...mockData.barbers[barberIndex],
+                        ...data,
+                        checkOutTime: data.status === 'inactive' ? getCurrentTime() : mockData.barbers[barberIndex].checkOutTime
+                    };
+                    refreshData();
+                }
+            };
+
+            return (
+                <div className="app">
+                    <header className="app-header">
+                        <h1>Elite Barbershop Management</h1>
+                        <nav className="nav-tabs">
+                            <button 
+                                className={activeTab === 'dashboard' ? 'active' : ''}
+                                onClick={() => setActiveTab('dashboard')}
+                            >
+                                Dashboard
+                            </button>
+                            <button 
+                                className={activeTab === 'customers' ? 'active' : ''}
+                                onClick={() => setActiveTab('customers')}
+                            >
+                                Customers
+                            </button>
+                            <button 
+                                className={activeTab === 'barbers' ? 'active' : ''}
+                                onClick={() => setActiveTab('barbers')}
+                            >
+                                Barbers
+                            </button>
+                            <button 
+                                className={activeTab === 'queue' ? 'active' : ''}
+                                onClick={() => setActiveTab('queue')}
+                            >
+                                Live Queue
+                            </button>
+                        </nav>
+                    </header>
+
+                    <main className="app-main">
+                        {loading && <div className="loading">Loading...</div>}
+                        
+                        {activeTab === 'dashboard' && (
+                            <Dashboard stats={stats} customers={customers} barbers={barbers} />
+                        )}
+                        
+                        {activeTab === 'customers' && (
+                            <CustomerManagement 
+                                customers={customers}
+                                services={services}
+                                barbers={barbers}
+                                onAddCustomer={addCustomer}
+                                onUpdateCustomer={updateCustomer}
+                                onRemoveCustomer={removeCustomer}
+                            />
+                        )}
+                        
+                        {activeTab === 'barbers' && (
+                            <BarberManagement 
+                                barbers={barbers}
+                                onAddBarber={addBarber}
+                                onUpdateBarber={updateBarber}
+                            />
+                        )}
+                        
+                        {activeTab === 'queue' && (
+                            <LiveQueue 
+                                customers={customers.filter(c => c.status === 'waiting')}
+                                barbers={barbers.filter(b => b.status === 'active')}
+                                stats={stats}
+                            />
+                        )}
+                    </main>
+                </div>
+            );
+        }
+
+        // Dashboard Component
+        function Dashboard({ stats, customers, barbers }) {
+            return (
+                <div className="dashboard">
+                    <div className="stats-grid">
+                        <div className="stat-card">
+                            <h3>Total Customers Today</h3>
+                            <div className="stat-number">{stats.totalCustomers || 0}</div>
+                        </div>
+                        <div className="stat-card">
+                            <h3>Customers Waiting</h3>
+                            <div className="stat-number">{stats.waitingCustomers || 0}</div>
+                        </div>
+                        <div className="stat-card">
+                            <h3>Active Barbers</h3>
+                            <div className="stat-number">{stats.activeBarbers || 0}</div>
+                        </div>
+                        <div className="stat-card">
+                            <h3>Current Wait Time</h3>
+                            <div className="stat-number">{stats.currentWaitTime || 0}</div>
+                        </div>
+                        <div className="stat-card">
+                            <h3>Today's Revenue</h3>
+                            <div className="stat-number">${stats.totalRevenue || 0}</div>
+                        </div>
+                    </div>
+
+                    <div className="content-section">
+                        <h2 className="section-title">Recent Activity</h2>
+                        <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem'}}>
+                            <div>
+                                <h3>Recent Customers</h3>
+                                {customers.slice(-5).map(customer => (
+                                    <div key={customer.id} style={{display: 'flex', justifyContent: 'space-between', padding: '1rem 0', borderBottom: '1px solid #eee'}}>
+                                        <span>{customer.name}</span>
+                                        <span className={`status ${customer.status}`}>{customer.status}</span>
+                                    </div>
+                                ))}
+                            </div>
+                            <div>
+                                <h3>Barber Status</h3>
+                                {barbers.map(barber => (
+                                    <div key={barber.id} style={{display: 'flex', justifyContent: 'space-between', padding: '1rem 0', borderBottom: '1px solid #eee'}}>
+                                        <span>{barber.name}</span>
+                                        <span className={`status ${barber.status}`}>{barber.status}</span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // Customer Management Component
+        function CustomerManagement({ customers, services, barbers, onAddCustomer, onUpdateCustomer, onRemoveCustomer }) {
+            const [newCustomer, setNewCustomer] = useState({ name: '', phone: '', serviceId: '' });
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                if (newCustomer.name && newCustomer.serviceId) {
+                    onAddCustomer(newCustomer);
+                    setNewCustomer({ name: '', phone: '', serviceId: '' });
+                }
+            };
+
+            return (
+                <div className="customer-management">
+                    <div className="content-section">
+                        <h2 className="section-title">Add New Customer</h2>
+                        <form onSubmit={handleSubmit}>
+                            <div className="form-container">
+                                <input
+                                    type="text"
+                                    placeholder="Customer Name"
+                                    value={newCustomer.name}
+                                    onChange={(e) => setNewCustomer({...newCustomer, name: e.target.value})}
+                                    required
+                                />
+                                <input
+                                    type="tel"
+                                    placeholder="Phone Number"
+                                    value={newCustomer.phone}
+                                    onChange={(e) => setNewCustomer({...newCustomer, phone: e.target.value})}
+                                />
+                                <select
+                                    value={newCustomer.serviceId}
+                                    onChange={(e) => setNewCustomer({...newCustomer, serviceId: e.target.value})}
+                                    required
+                                >
+                                    <option value="">Select Service</option>
+                                    {services.map(service => (
+                                        <option key={service.id} value={service.id}>
+                                            {service.name} - ${service.price} ({service.duration}min)
+                                        </option>
+                                    ))}
+                                </select>
+                                <button type="submit" className="btn-primary">Add Customer</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div className="content-section">
+                        <h2 className="section-title">All Customers</h2>
+                        <div className="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Service</th>
+                                        <th>Status</th>
+                                        <th>Check-in Time</th>
+                                        <th>Position</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {customers.map(customer => (
+                                        <tr key={customer.id}>
+                                            <td>{customer.name}</td>
+                                            <td>{customer.serviceName}</td>
+                                            <td>
+                                                <span className={`status ${customer.status}`}>
+                                                    {customer.status}
+                                                </span>
+                                            </td>
+                                            <td>{customer.checkInTime}</td>
+                                            <td>{customer.position || '-'}</td>
+                                            <td>
+                                                <div className="action-buttons">
+                                                    {customer.status === 'waiting' && (
+                                                        <button 
+                                                            onClick={() => onUpdateCustomer(customer.id, { status: 'in-service' })}
+                                                            className="btn-action btn-start"
+                                                        >
+                                                            Start Service
+                                                        </button>
+                                                    )}
+                                                    {customer.status === 'in-service' && (
+                                                        <button 
+                                                            onClick={() => onUpdateCustomer(customer.id, { status: 'completed' })}
+                                                            className="btn-action btn-complete"
+                                                        >
+                                                            Complete
+                                                        </button>
+                                                    )}
+                                                    <button 
+                                                        onClick={() => onRemoveCustomer(customer.id)}
+                                                        className="btn-action btn-remove"
+                                                    >
+                                                        Remove
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // Barber Management Component
+        function BarberManagement({ barbers, onAddBarber, onUpdateBarber }) {
+            const [newBarber, setNewBarber] = useState({ name: '' });
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                if (newBarber.name) {
+                    onAddBarber(newBarber);
+                    setNewBarber({ name: '' });
+                }
+            };
+
+            return (
+                <div className="barber-management">
+                    <div className="content-section">
+                        <h2 className="section-title">Add New Barber</h2>
+                        <form onSubmit={handleSubmit}>
+                            <div className="form-container">
+                                <input
+                                    type="text"
+                                    placeholder="Barber Name"
+                                    value={newBarber.name}
+                                    onChange={(e) => setNewBarber({...newBarber, name: e.target.value})}
+                                    required
+                                />
+                                <button type="submit" className="btn-primary">Add Barber</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div className="content-section">
+                        <h2 className="section-title">All Barbers</h2>
+                        <div style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '2rem'}}>
+                            {barbers.map(barber => (
+                                <div key={barber.id} style={{background: 'linear-gradient(135deg, #f8f9ff 0%, #e3f2fd 100%)', padding: '2rem', borderRadius: '15px', border: '1px solid #e0e0e0'}}>
+                                    <h3 style={{marginBottom: '1rem', color: '#333'}}>{barber.name}</h3>
+                                    <p style={{marginBottom: '0.5rem'}}>
+                                        Status: <span className={`status ${barber.status}`}>{barber.status}</span>
+                                    </p>
+                                    <p style={{marginBottom: '1.5rem', color: '#666'}}>Check-in: {barber.checkInTime}</p>
+                                    <div className="action-buttons">
+                                        <button
+                                            onClick={() => onUpdateBarber(barber.id, { 
+                                                status: barber.status === 'active' ? 'break' : 'active' 
+                                            })}
+                                            className={`btn-action ${barber.status === 'active' ? 'btn-remove' : 'btn-start'}`}
+                                        >
+                                            {barber.status === 'active' ? 'Take Break' : 'Return to Work'}
+                                        </button>
+                                        <button
+                                            onClick={() => onUpdateBarber(barber.id, { status: 'inactive' })}
+                                            className="btn-action btn-complete"
+                                        >
+                                            Check Out
+                                        </button>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // Live Queue Component
+        function LiveQueue({ customers, barbers, stats }) {
+            return (
+                <div className="live-queue">
+                    <div className="content-section" style={{textAlign: 'center'}}>
+                        <h2 className="section-title">Live Queue Status</h2>
+                        <div style={{display: 'flex', justifyContent: 'center', gap: '3rem', flexWrap: 'wrap', marginBottom: '2rem'}}>
+                            <div style={{fontSize: '1.2rem'}}>
+                                Current Wait Time: <strong style={{color: '#2c3e50'}}>{stats.currentWaitTime} minutes</strong>
+                            </div>
+                            <div style={{fontSize: '1.2rem'}}>
+                                Available Barbers: <strong style={{color: '#2c3e50'}}>{stats.activeBarbers}</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="queue-display">
+                        <div className="content-section">
+                            <h2 className="section-title">Customers in Queue ({customers.length})</h2>
+                            {customers.length === 0 ? (
+                                <div className="empty-state">No customers waiting</div>
+                            ) : (
+                                <div>
+                                    {customers.map((customer, index) => (
+                                        <div key={customer.id} className="queue-item">
+                                            <div className="queue-position">#{index + 1}</div>
+                                            <div className="customer-info">
+                                                <h4>{customer.name}</h4>
+                                                <p>{customer.serviceName}</p>
+                                                <p>Checked in: {customer.checkInTime}</p>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+
+                        <div className="content-section">
+                            <h2 className="section-title">Active Barbers ({barbers.length})</h2>
+                            {barbers.length === 0 ? (
+                                <div className="empty-state">No active barbers</div>
+                            ) : (
+                                <div>
+                                    {barbers.map(barber => (
+                                        <div key={barber.id} style={{padding: '1.5rem', background: '#f8f9ff', borderRadius: '10px', marginBottom: '1rem', border: '1px solid #e0e0e0'}}>
+                                            <h4 style={{marginBottom: '0.5rem', color: '#333'}}>{barber.name}</h4>
+                                            <p style={{color: '#666'}}>
+                                                {barber.currentCustomer ? 'Busy with customer' : 'Available'}
+                                            </p>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // Render the app
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
